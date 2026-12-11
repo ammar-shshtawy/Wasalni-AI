@@ -24,3 +24,5 @@ Thumbs.db
 *.db-journal
 
 Wasalni-Backend*.zip
+
+data/database/*.db
