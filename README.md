@@ -74,3 +74,7 @@ On Linux/macOS use `PYTHONPATH=backend python -m pytest backend/tests -v` from t
 ## Limitations
 
 Coverage is Greater Cairo only. Road fares, waiting times and walking links are estimates; metro fares are dataset values and inter-line ticket integration is not modeled. Map lines connect stops rather than tracing every street. There is no live traffic or vehicle tracking. The previous fixed 25,000-expansion cutoff has been removed, but bounded labels and budget candidate selection mean recommendations are not guaranteed globally optimal. Some stations may be unreachable, and long searches may take several seconds. GPS requires browser permission and a secure context outside localhost.
+
+## Project Presentation
+
+[View Project Presentation (PDF)](docs/Wasalni_AI_Presentation.pdf)
