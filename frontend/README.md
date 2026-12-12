@@ -1,26 +1,35 @@
-# Wasalni AI frontend
-Copy this frontend directory into your existing project root, alongside backend and data. Keep your original database and virtual environment. Do not replace the existing backend.
+# Wasalni AI — Frontend
 
-Terminal 1 (project root, existing Python environment):
-```
-python -m uvicorn app.main:app --app-dir backend --reload
-```
-Terminal 2 (project root):
-```
+Arabic Vue 3 interface using Vite and Leaflet. It supports station search, map selection, route preferences, budget, alternatives, fare details, algorithm comparison, disruption simulation and manual journey progress.
+
+## Development
+
+Start the backend from the project root as described in the root README. In a separate terminal:
+
+```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
-Open http://127.0.0.1:5173. Node 20+ recommended. Vite proxies API calls to port 8000. Internet access is needed for npm installation and OpenStreetMap tiles.
+
+Open http://127.0.0.1:5173. The development server proxies `/api` and `/health` to port 8000. Node.js 20+ is recommended.
+
+## Production build
+
+```sh
+npm ci
+npm run build
+```
+
+Run these commands from `frontend`. Serve `dist` through the web server. Leave `VITE_API_BASE` unset for same-origin deployment and proxy `/api/` and `/health` to the backend without rewriting paths. If using a separate API origin, configure the build-time `VITE_API_BASE` and backend CORS accordingly. Use HTTPS for browser geolocation. See the root README for deployment and access-control notes.
 
 ## Acceptance checks
-- Load areas, stops, lines and health; search and select two distinct stations (also test map selection).
-- Search all objectives, custom weights, and budget; check alternatives and route geometry, fare breakdown and explanation.
-- Try an insufficient budget, invalid input, unreachable route and disconnected backend.
-- Compare A*, UCS and Greedy; verify reported metrics against API response.
-- Simulate delay and closure; verify no persistent disruption is created.
-- Save a disruption on a positive connection ID, replan, deactivate it and replan again. Use a test database or backup first.
-- Check mobile layout and run npm run build.
 
-## Limitations
-The backend supports Greater Cairo data only, approximate geometry, bounded search, estimated road fares and waits, no live tracking, and no node expansion trace. Comparison shows actual expanded-node counts, not an invented search animation. Budget fallback uses the cheapest result returned by the bounded planner, not a guaranteed global optimum. No backend changes. The original ZIP lacks the generated database. npm dependencies could not be downloaded in the execution environment, so browser/build and full integration tests remain pending.
+- Load stations and lines; select two distinct stations by search or map.
+- Try all route objectives, long journeys, custom weights, sufficient and insufficient budgets.
+- Switch alternatives and check geometry, fare breakdown and instructions.
+- Compare algorithms and simulate a delay or closure.
+- Test saved disruptions and replanning on a backup/test database.
+- Check mobile layout, GPS permissions and manual trip progress.
+
+The owner has tested the site locally. Repeat the production build and browser checks on the deployment target. The fixed search expansion cutoff has been removed, but multi-criteria and budget recommendations remain approximate. Coverage is Greater Cairo; map geometry, road fares and waits are estimates. There is no live tracking. Online map tiles require internet access.
