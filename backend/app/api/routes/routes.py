@@ -53,3 +53,26 @@ def simulate(request:SimulationRequest):
         after=decorate(graph,plan_route(graph,*args),request.objective,request.budget)
         return {'before':before,'after':after}
     except ValueError as e: raise HTTPException(400,str(e))
+
+# Independent visualization endpoint; existing route endpoints are unchanged.
+from app.schemas.search_visualization import SearchVisualizationRequest
+from app.services.search_visualization_service import visualize_search
+
+
+@router.post('/visualize')
+def visualize_route_search(request: SearchVisualizationRequest):
+    try:
+        result = visualize_search(
+            start=request.start,
+            goal=request.goal,
+            objective=request.objective,
+            weights=request.weights,
+            budget=request.budget,
+            algorithm=request.algorithm,
+            max_trace_events=request.max_trace_events,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    # Return the explored trace even when no route exists; the caller can visualize
+    # that the goal was not reached without changing the legacy /search contract.
+    return result

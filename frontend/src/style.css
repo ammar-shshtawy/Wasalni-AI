@@ -44,3 +44,86 @@ body{background:var(--bg);color:var(--text)}button,input,select{border-radius:12
 
 /* V10.1: keep the expanded transport legend below the map. */
 .mapcard .legend{position:relative;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;padding:8px;gap:6px;flex:none;background:#072E33;overflow:visible}.mapcard .legend>span{flex:0 1 100px;min-width:70px;max-width:110px;padding:5px;font-size:12px}.mapcard .legend .map-info{position:relative;inset:auto;visibility:visible;align-self:center}.mapcard .legend .mode-icon svg{width:26px;height:26px}@media(max-width:1023px){.mapcard .legend>span{flex:0 1 70px;min-width:60px;font-size:10px}.mapcard .legend .mode-icon svg{width:20px;height:20px}.mapcard .legend .map-info{display:none}.mapcard .map-shell{min-height:120px}}
+
+/* AI Search Visualization — additive styles, scoped to the new feature. */
+.ai-launch{background:linear-gradient(120deg,#087f83,#155e75)!important;color:#fff!important;border:1px solid #39b7b0!important;font-weight:800}
+.ai-visual{direction:ltr;text-align:left;color:#e7f4f4;padding:4px 0 22px}
+.ai-visual p,.ai-visual small,.ai-visual label{direction:rtl}
+.ai-visual-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.ai-visual-head h2{margin:5px 0;font-size:clamp(22px,3vw,32px)}
+.ai-visual-head p{color:#9bbfc4;margin:5px 0}
+.ai-eyebrow{color:#38b9b1;font-size:11px;letter-spacing:2px;font-weight:800}
+.ai-back,.ai-controls button,.ai-state button{border:1px solid #28616a;background:#10383e;color:#eaffff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.ai-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.ai-info-grid article,.ai-card{background:#092d32;border:1px solid #174c52;border-radius:14px;padding:15px;min-width:0}
+.ai-info-grid small,.ai-ghf small,.ai-stats small{display:block;color:#8eb6bc;font-size:12px;margin-bottom:7px}
+.ai-info-grid b{display:block;overflow-wrap:anywhere}
+.ai-algorithm label{display:block;color:#8eb6bc;font-size:12px;margin-bottom:6px}
+.ai-algorithm select,.ai-controls select{background:#061e23;color:#eaffff;border:1px solid #28616a;border-radius:8px;padding:8px;max-width:100%}
+.ai-summary{display:flex;flex-wrap:wrap;gap:10px 18px;padding:13px 16px;border-radius:12px;margin:15px 0;background:#102e35;border:1px solid #28616a}
+.ai-summary.success{border-color:#168b70}.ai-summary.no-route{border-color:#a66b34}
+.ai-summary span{color:#a9c9cc}
+.ai-section-title{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:22px 0 12px}
+.ai-section-title>div{display:flex;align-items:center;gap:10px}
+.ai-section-title h3{margin:0;font-size:18px}
+.ai-section-title>div>span{color:#38b9b1;font-weight:800}
+.ai-section-title>small{color:#91b5bb;text-align:right}
+.ai-graph-wrap{background:#061f25;border:1px solid #174c52;border-radius:15px;padding:12px;overflow:auto}
+.ai-graph-wrap svg{display:block;width:100%;min-width:560px;max-height:620px}
+.ai-edge{stroke:#315c63;stroke-width:3;opacity:.7}
+.ai-edge.is-active{stroke:#f5c451;stroke-width:6;opacity:1}
+.ai-edge.is-final{stroke:#a78bfa;stroke-width:5;opacity:1}
+.ai-node circle{fill:#173e45;stroke:#638d94;stroke-width:2}
+.ai-node text{fill:#eaffff;font-size:11px;text-anchor:middle;font-weight:700}
+.ai-node .node-name{font-size:10px;fill:#a9c9cc;font-weight:500}
+.ai-node.start circle{fill:#147b5c;stroke:#62d6a5;stroke-width:3}
+.ai-node.goal circle{fill:#a83248;stroke:#ff8797;stroke-width:3}
+.ai-node.active circle{fill:#986b12;stroke:#ffdc73;stroke-width:4}
+.ai-node.expanded circle{fill:#176e68;stroke:#54d5c2}
+.ai-node.rejected circle{fill:#6d3340;stroke:#f28a91;stroke-dasharray:4 3}
+.ai-node.final circle{stroke:#b69bff;stroke-width:3}
+.ai-legend{display:flex;flex-wrap:wrap;gap:9px 15px;padding:10px 2px 0;color:#b9d2d4;font-size:12px}
+.ai-legend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#315c63;margin-right:6px}
+.ai-legend .start:before{background:#147b5c}.ai-legend .active:before{background:#d39c25}.ai-legend .expanded:before{background:#176e68}.ai-legend .rejected:before{background:#a64d5b}.ai-legend .final:before{background:#a78bfa}
+.ai-empty,.ai-state{padding:35px;text-align:center;color:#b9d2d4}
+.ai-controls{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#092d32;border:1px solid #174c52;border-radius:13px;padding:14px;margin:12px 0 20px}
+.ai-buttons{display:flex;gap:7px;flex-wrap:wrap}.ai-controls button:disabled{opacity:.4;cursor:not-allowed}
+.ai-controls label{color:#a9c9cc;display:flex;align-items:center;gap:7px}
+.ai-controls>small{color:#a9c9cc}
+.ai-progress{height:5px;background:#173e45;border-radius:10px;flex:1 0 100%;overflow:hidden}
+.ai-progress span{display:block;height:100%;background:#20aaa0;transition:width .18s}
+.ai-lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ai-ghf,.ai-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ai-ghf article,.ai-stats article{background:#061f25;border-radius:10px;padding:12px;min-width:0}
+.ai-ghf b,.ai-stats b{font-size:19px;overflow-wrap:anywhere}
+.ai-note{font-size:12px;color:#91b5bb;line-height:1.7;margin-bottom:0}
+.ai-decision{margin-top:13px}
+.ai-decision>div:last-of-type{background:#061f25;border-radius:10px;padding:13px;line-height:1.7}
+.ai-decision p{color:#c2d9db}
+.ai-state{background:#092d32;border:1px solid #174c52;border-radius:14px;margin:18px 0}
+.ai-error{border-color:#a64d5b;color:#ffd5d8}
+.ai-spinner{display:inline-block;width:22px;height:22px;border:3px solid #28616a;border-top-color:#48d2c7;border-radius:50%;animation:ai-spin .8s linear infinite;vertical-align:middle;margin-right:9px}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.ai-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-lower-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.ai-visual-head{align-items:flex-start;flex-direction:column}.ai-info-grid{grid-template-columns:1fr 1fr}.ai-ghf,.ai-stats{grid-template-columns:1fr 1fr}.ai-section-title{align-items:flex-start;flex-direction:column}.ai-section-title>small{text-align:left}.ai-controls{align-items:flex-start}.ai-buttons button{padding:8px 9px;font-size:12px}}
+
+/* AI Search Visualization refinements: additive, scoped styles only. */
+.ai-graph-wrap{padding:14px;overflow:hidden;min-height:560px}
+.ai-graph-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.ai-graph-toolbar button{border:1px solid #28616a;background:#10383e;color:#eaffff;border-radius:8px;padding:8px 12px;cursor:pointer}
+.ai-graph-toolbar small{color:#91b5bb;margin-inline-start:auto}
+.ai-graph-wrap svg{width:100%;height:min(72vh,820px);min-height:480px;max-height:none;min-width:0;display:block;touch-action:none;cursor:grab;background:radial-gradient(ellipse at center,#0b3036 0%,#061f25 75%);border-radius:10px}
+.ai-graph-wrap svg:active{cursor:grabbing}
+.ai-node text{font-size:13px}
+.ai-node .node-name{font-size:12px;paint-order:stroke;stroke:#061f25;stroke-width:3px;stroke-linejoin:round}
+.ai-edge{stroke-width:2.5;opacity:.58}.ai-edge.is-active{stroke-width:5}.ai-edge.is-final{stroke-width:4}
+.ai-route-timeline{margin-top:18px;padding:16px;background:#061f25;border:1px solid #174c52;border-radius:12px}
+.ai-route-timeline h4{margin:0 0 12px;font-size:17px}
+.ai-route-summary{display:flex;gap:20px;flex-wrap:wrap;color:#9fc6ca;margin-bottom:14px}.ai-route-summary b{color:#efffff}
+.ai-route-timeline ol{list-style:none;margin:0;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.ai-route-timeline li{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px;background:#0a3036;border:1px solid #174c52;border-radius:9px}
+.ai-route-timeline li .route-dot{flex:0 0 11px;height:11px;margin-top:4px;border-radius:50%;background:#73969a}
+.ai-route-timeline li.start .route-dot{background:#28b78b}.ai-route-timeline li.destination .route-dot{background:#ed788a}.ai-route-timeline li.transfer .route-dot{background:#e8b94b}
+.ai-route-timeline li b{display:block;overflow-wrap:anywhere;font-size:13px}.ai-route-timeline li small{display:block;color:#91b5bb;margin-top:4px}
+@media(max-width:800px){.ai-graph-wrap{min-height:420px}.ai-graph-wrap svg{height:58vh;min-height:360px}.ai-graph-toolbar small{width:100%;margin:0}.ai-route-timeline ol{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.ai-route-timeline ol{grid-template-columns:1fr}.ai-graph-wrap svg{height:52vh;min-height:320px}}

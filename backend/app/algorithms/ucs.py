@@ -1,7 +1,7 @@
 import heapq
 
 
-def ucs_search(graph, start, goal):
+def ucs_search(graph, start, goal, trace=None):
     """
     Uniform Cost Search.
     Finds the minimum-cost route.
@@ -15,6 +15,8 @@ def ucs_search(graph, start, goal):
         raise ValueError(f"Goal station {goal} does not exist.")
 
     if start == goal:
+        if trace is not None:
+            trace.append({'event':'goal_reached','station_id':goal,'g':0.0,'h':0.0,'f':0.0,'reason':'Start station is already the destination'})
         return {
             "algorithm": "UCS",
             "path": [start],
@@ -39,7 +41,12 @@ def ucs_search(graph, start, goal):
         if current_cost != costs.get(current):
             continue
 
+        if trace is not None:
+            trace.append({'event':'expand','step':expanded_nodes+1,'station_id':current,'station_name':graph.get_node_data(current).get('name'),'g':current_cost,'h':0.0,'f':current_cost,'reason':'Lowest accumulated cost removed from priority queue'})
+
         if current == goal:
+            if trace is not None:
+                trace.append({'event':'goal_reached','station_id':goal,'g':current_cost,'h':0.0,'f':current_cost,'reason':'Destination removed from priority queue'})
             break
 
         expanded_nodes += 1
@@ -57,8 +64,11 @@ def ucs_search(graph, start, goal):
                 raise ValueError("Negative edge costs are not supported.")
 
             new_cost = current_cost + edge_cost
+            accepted = new_cost < costs.get(neighbor, float("inf"))
+            if trace is not None:
+                trace.append({'event':'neighbor_considered','from_station':current,'to_station':neighbor,'to_station_name':graph.get_node_data(neighbor).get('name'),'connection_id':edge.get('connection_id'),'g':new_cost,'h':0.0,'f':new_cost,'accepted':accepted,'reason':'Lower accumulated cost' if accepted else 'Existing cost is no greater'})
 
-            if new_cost < costs.get(neighbor, float("inf")):
+            if accepted:
 
                 costs[neighbor] = new_cost
 

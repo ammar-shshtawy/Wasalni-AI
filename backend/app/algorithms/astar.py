@@ -49,7 +49,7 @@ def calculate_heuristic(graph, node, goal, min_cost_per_km):
     return distance * min_cost_per_km
 
 
-def astar_search(graph, start, goal):
+def astar_search(graph, start, goal, trace=None):
     """
     Find the shortest-time route using A*.
     Edge cost = duration + waiting_time.
@@ -62,6 +62,8 @@ def astar_search(graph, start, goal):
         raise ValueError(f"Goal station {goal} does not exist.")
 
     if start == goal:
+        if trace is not None:
+            trace.append({'event':'goal_reached','station_id':goal,'g':0.0,'h':0.0,'f':0.0,'reason':'Start station is already the destination'})
         return {
             "algorithm": "A*",
             "path": [start],
@@ -117,9 +119,14 @@ def astar_search(graph, start, goal):
             continue
 
         if current == goal:
+            if trace is not None:
+                trace.append({'event':'goal_reached','station_id':goal,'g':current_cost,'h':0.0,'f':current_cost,'reason':'Destination removed from priority queue'})
             break
 
         expanded_nodes += 1
+        if trace is not None:
+            h_current = calculate_heuristic(graph, current, goal, min_cost_per_km)
+            trace.append({'event':'expand','step':expanded_nodes,'station_id':current,'station_name':graph.get_node_data(current).get('name'),'g':current_cost,'h':h_current,'f':current_cost+h_current,'reason':'Lowest-f valid state removed from priority queue'})
 
         for edge in graph.get_neighbors(current):
 
@@ -134,8 +141,12 @@ def astar_search(graph, start, goal):
                 raise ValueError("Negative edge costs are not supported.")
 
             tentative_cost = current_cost + edge_cost
+            accepted = tentative_cost < g_score.get(neighbor, float("inf"))
+            heuristic = calculate_heuristic(graph, neighbor, goal, min_cost_per_km) if (accepted or trace is not None) else None
+            if trace is not None:
+                trace.append({'event':'neighbor_considered','from_station':current,'to_station':neighbor,'to_station_name':graph.get_node_data(neighbor).get('name'),'connection_id':edge.get('connection_id'),'g':tentative_cost,'h':heuristic,'f':tentative_cost+heuristic if heuristic is not None else None,'accepted':accepted,'reason':'Lower G score' if accepted else 'Existing G score is no greater'})
 
-            if tentative_cost < g_score.get(neighbor, float("inf")):
+            if accepted:
 
                 g_score[neighbor] = tentative_cost
 
@@ -144,13 +155,8 @@ def astar_search(graph, start, goal):
                     "edge": edge
                 }
 
-                heuristic = calculate_heuristic(
-                    graph,
-                    neighbor,
-                    goal,
-                    min_cost_per_km
-                )
-
+                if heuristic is None:
+                    heuristic = calculate_heuristic(graph, neighbor, goal, min_cost_per_km)
                 priority = tentative_cost + heuristic
 
                 heapq.heappush(

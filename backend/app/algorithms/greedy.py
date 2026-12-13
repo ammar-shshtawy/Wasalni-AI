@@ -4,7 +4,7 @@ import itertools
 from app.algorithms.astar import haversine_distance
 
 
-def greedy_search(graph, start, goal):
+def greedy_search(graph, start, goal, trace=None):
     """
     Greedy Best-First Search.
     Uses geographic distance as heuristic.
@@ -17,6 +17,8 @@ def greedy_search(graph, start, goal):
         raise ValueError(f"Goal station {goal} does not exist.")
 
     if start == goal:
+        if trace is not None:
+            trace.append({'event':'goal_reached','station_id':goal,'g':None,'h':0.0,'f':None,'reason':'Start station is already the destination'})
         return {
             "algorithm": "Greedy",
             "path": [start],
@@ -62,8 +64,13 @@ def greedy_search(graph, start, goal):
             continue
 
         visited.add(current)
+        if trace is not None:
+            h_current = heuristic(current)
+            trace.append({'event':'expand','step':expanded_nodes+1,'station_id':current,'station_name':graph.get_node_data(current).get('name'),'g':None,'h':h_current,'f':None,'reason':'Lowest geographic heuristic removed from priority queue; Greedy does not accumulate G'})
 
         if current == goal:
+            if trace is not None:
+                trace.append({'event':'goal_reached','station_id':goal,'g':None,'h':0.0,'f':None,'reason':'Destination selected by Greedy heuristic'})
             break
 
         expanded_nodes += 1
@@ -79,6 +86,8 @@ def greedy_search(graph, start, goal):
                 raise ValueError("Negative costs are not supported.")
 
             if neighbor not in came_from:
+                if trace is not None:
+                    trace.append({'event':'neighbor_considered','from_station':current,'to_station':neighbor,'to_station_name':graph.get_node_data(neighbor).get('name'),'connection_id':edge.get('connection_id'),'g':None,'h':heuristic(neighbor),'f':None,'accepted':True,'reason':'First discovery; Greedy uses H only and does not calculate G/F'})
 
                 came_from[neighbor] = {
                     "previous": current,

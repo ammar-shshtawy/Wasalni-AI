@@ -1,35 +1,50 @@
-# Wasalni AI — Backend
+# Wasalni Backend
 
-FastAPI serves the transport network, route recommendations, algorithm comparison and disruption management. SQLite data is supplied at `data/database/wasalni.db` and is resolved relative to the project, not a machine-specific path.
+FastAPI backend for the Wasalni AI transportation route planner.
 
-## Run and test
+## Run
 
-From the project root, with the Python environment activated:
+From the repository root:
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r backend/requirements.txt
 python -m uvicorn app.main:app --app-dir backend --reload
 ```
 
-In another terminal with the environment activated:
+API documentation: http://127.0.0.1:8000/docs
 
-```powershell
-$env:PYTHONPATH = "$PWD\backend"
-python -m pytest backend/tests -v
+## Route APIs
+
+- `POST /api/routes/search`: existing route-search endpoint.
+- `POST /api/routes/alternatives`: existing alternative-route endpoint.
+- `POST /api/routes/compare`: existing A*, UCS and Greedy comparison endpoint.
+- `POST /api/routes/simulate`: existing disruption simulation endpoint.
+- `POST /api/routes/visualize`: additive AI Search Visualization endpoint; returns route, actual trace events and search statistics.
+
+## AI Search Visualization
+
+Example request:
+
+```json
+{
+  "start": 1,
+  "goal": 302,
+  "objective": "fastest",
+  "algorithm": "state_aware_astar",
+  "max_trace_events": 5000
+}
 ```
 
-API documentation: http://127.0.0.1:8000/docs.
+Supported algorithms: `state_aware_astar`, `astar`, `ucs`, `greedy`. The state-aware planner supports the existing `fastest`, `cheapest`, `balanced`, `minimum_transfers`, `custom`, weights and budget options. The separate legacy A*, UCS and Greedy implementations are time-based; they do not accept fare, budget or custom-objective preferences.
 
-## API overview
+The response includes `route`, `trace`, `statistics` and `trace_metadata`. Trace events are recorded from the algorithm's actual queue expansions and neighbor evaluations. `max_trace_events` defaults to 5,000 and is capped at 20,000 to bound response memory. If the trace is capped, `trace_metadata.truncated` is true and `total_events` reports the actual total; aggregate statistics are counted independently of the response cap.
 
-- GET `/health`, `/api/areas`, `/api/stops`, `/api/lines`.
-- POST `/api/routes/search`, `/api/routes/alternatives`, `/api/routes/compare`, `/api/routes/simulate`.
-- GET/POST `/api/disruptions/`, POST `/api/disruptions/{disruption_id}/deactivate`, POST `/api/disruptions/replan`.
+G/H/F meanings reflect each implementation: State-aware A* uses accumulated weighted cost G, its existing reverse-time lower-bound H, and the actual priority-queue value F (the existing unfinished-metro-fare bound can make F differ from G+H). A* uses its current duration heuristic; UCS has H=0 and F=G. Greedy only uses geographic H and does not calculate G or F, so those fields are null rather than fabricated.
 
-## Search and limitations
+A no-path search returns `found: false`, `route: null` and the trace accumulated before termination. Unknown station IDs and unsupported algorithm/preference combinations return HTTP 400.
 
-The main planner uses state-aware A* with a reverse travel-time lower bound, cached fare rules and deduplicated edges. The old fixed 25,000-expansion cutoff is removed. One label is retained per search state; budget search compares feasible candidates and verifies final fare. Results are approximate for multi-criteria and budget objectives. Separate A*, UCS and Greedy implementations provide a static edge-cost benchmark. Alternatives are distinct objective results, not exhaustive.
+## Existing behavior and limitations
 
-Metro fares use dataset rules per line boarding; inter-line ticket integration is not modeled. Road fares, walking links and waiting times are estimates. Disruptions affect individual connection records; parallel trips may remain available. Simulation is temporary; saved disruptions change the shared database. The supplied snapshot contains an inactive disruption record.
-
-For hosting, follow the root README. The demo API has no authentication; restrict access before exposing it publicly. Keep the database and its parent directory writable by the backend service account, and back it up before tests that modify disruptions.
+The visualization endpoint is additive. Existing route endpoints and algorithm defaults are unchanged. Road fares, walking links and some waits are estimates; metro fare rules come from the imported dataset. Greater Cairo data coverage only. No live vehicle tracking or API authentication is provided by this academic demo. Configure production CORS, authentication and deployment secrets before public hosting.
