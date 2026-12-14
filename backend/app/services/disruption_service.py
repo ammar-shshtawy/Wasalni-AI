@@ -18,11 +18,13 @@ def create_disruption(connection_id, disruption_type, extra_delay=0, is_blocked=
         cursor.execute(
             """INSERT INTO disruptions
                (connection_id, disruption_type, extra_delay, is_blocked, is_active)
+               OUTPUT INSERTED.disruption_id
                VALUES (?, ?, ?, ?, 1)""",
             (connection_id, disruption_type, extra_delay, int(is_blocked))
         )
+        new_id = cursor.fetchone()[0]
         connection.commit()
-        return cursor.lastrowid
+        return new_id
     except Exception:
         connection.rollback()
         raise

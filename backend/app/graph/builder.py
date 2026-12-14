@@ -10,7 +10,7 @@ def build_transportation_graph():
         cursor = connection.cursor()
         stops = cursor.execute("""
             SELECT stop_id, stop_name, latitude, longitude, area_id, zone_id, source
-            FROM stops
+            FROM stops ORDER BY stop_id
         """).fetchall()
 
         for stop in stops:
@@ -33,10 +33,11 @@ def build_transportation_graph():
             LEFT JOIN disruptions d ON c.connection_id=d.connection_id
             LEFT JOIN transport_lines tl ON c.line_id=tl.line_id
             LEFT JOIN transport_modes tm ON c.mode_id=tm.mode_id
-            GROUP BY c.connection_id
+            GROUP BY c.connection_id, c.from_stop, c.to_stop, c.mode_id, c.line_id, c.distance, c.duration, c.fare, c.waiting_time, c.source, tl.line_name, tl.route_short_name, tm.mode_name
+            ORDER BY c.connection_id
         """).fetchall()
 
-        waits = {r[0]:r[1] for r in cursor.execute("""SELECT t.route_id, AVG(f.headway_secs)/120.0 FROM gtfs_frequencies f JOIN gtfs_trips t ON t.trip_external_id=f.trip_external_id GROUP BY t.route_id""")}
+        waits = {r[0]:r[1] for r in cursor.execute("""SELECT t.route_id, AVG(CAST(f.headway_secs AS FLOAT))/120.0 FROM gtfs_frequencies f JOIN gtfs_trips t ON t.trip_external_id=f.trip_external_id GROUP BY t.route_id""")}
         for edge in edges:
             if edge["is_blocked"]:
                 continue

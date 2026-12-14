@@ -1,6 +1,5 @@
 import csv
 import math
-import sqlite3
 import zipfile
 from pathlib import Path
 
@@ -85,8 +84,8 @@ def import_gtfs():
         cur.execute("DELETE FROM stops WHERE source IN ('road','metro')")
 
         cur.execute("""
-            INSERT OR IGNORE INTO areas(area_name, country)
-            VALUES ('Greater Cairo', 'Egypt')
+            INSERT INTO areas(area_name, country)
+            SELECT 'Greater Cairo', 'Egypt' WHERE NOT EXISTS (SELECT 1 FROM areas WHERE area_name='Greater Cairo' AND country='Egypt')
         """)
         area_id = cur.execute("""
             SELECT area_id FROM areas
@@ -120,17 +119,18 @@ def import_gtfs():
                     cur.execute("""
                         INSERT INTO stops
                         (stop_name, latitude, longitude, area_id, source, external_stop_id, zone_id)
+                        OUTPUT INSERTED.stop_id
                         VALUES (?, ?, ?, ?, ?, ?, ?)
                     """, (name, lat, lon, area_id, source, external_id, zone))
-                    stop_ids[external_id] = cur.lastrowid
+                    stop_ids[external_id] = cur.fetchone()[0]
 
                 # Routes and mode categories.
                 for route in routes:
                     mode_name = _mode_name(source, route.get("route_type"))
                     if mode_name not in mode_ids:
                         cur.execute(
-                            "INSERT OR IGNORE INTO transport_modes(mode_name) VALUES (?)",
-                            (mode_name,)
+                            "INSERT INTO transport_modes(mode_name) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM transport_modes WHERE mode_name=?)",
+                            (mode_name, mode_name)
                         )
                         mode_ids[mode_name] = cur.execute(
                             "SELECT mode_id FROM transport_modes WHERE mode_name=?",
@@ -143,13 +143,14 @@ def import_gtfs():
                         INSERT INTO transport_lines
                         (line_name, mode_id, area_id, source, external_route_id,
                          route_type, route_short_name)
+                        OUTPUT INSERTED.line_id
                         VALUES (?, ?, ?, ?, ?, ?, ?)
                     """, (
                         route_name, mode_ids[mode_name], area_id, source,
                         external_route_id, int(route.get("route_type") or 0),
                         route.get("route_short_name")
                     ))
-                    route_ids[external_route_id] = cur.lastrowid
+                    route_ids[external_route_id] = cur.fetchone()[0]
 
                 # Service calendars.
                 for row in calendars:
