@@ -1,0 +1,15 @@
+{
+  "areas": 1,
+  "stops": 3105,
+  "transport_modes": 2,
+  "transport_lines": 1013,
+  "connections": 43387,
+  "disruptions": 1,
+  "gtfs_trips": 1800,
+  "gtfs_stop_times": 45187,
+  "gtfs_frequencies": 6553,
+  "gtfs_services": 6,
+  "gtfs_shapes": 532782,
+  "gtfs_fares": 4,
+  "gtfs_fare_rules": 6766
+}
